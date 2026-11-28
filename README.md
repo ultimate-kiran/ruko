@@ -4,6 +4,8 @@
 
 It reads the message **on your own device** with Gemini Nano through **Firebase AI Logic hybrid inference**. A scam message is full of the victim's own data (OTPs, account numbers, UPI IDs, phone numbers), so Ruko never sends the raw message anywhere. When the device is unsure, or has no on-device model, Ruko masks personal data first, shows you **exactly** what would be sent, and only then asks Gemini in the cloud.
 
+**Live demo: https://ruko-scam-shield.web.app** (desktop Chrome with Gemini Nano runs checks on-device; any other browser uses the masked cloud path)
+
 Built for [#BuildHybridAI 2026](https://firebasehybridaihackathon.devpost.com/) · Web (Chrome) · Apache-2.0
 
 ## Who it is for
@@ -71,7 +73,7 @@ Requirements: Node 20+, desktop Chrome 139+ for on-device inference.
    npm run dev
    ```
 
-5. Open the printed URL in Chrome, copy the **App Check debug token** from the browser console, and add it under **App Check > Apps > Manage debug tokens**.
+5. Open the printed URL in Chrome, copy the **App Check debug token** from the browser console, and add it under **App Check > Apps > Manage debug tokens**. To keep the same token across restarts, put it in `.env.development.local` as `VITE_APPCHECK_DEBUG_TOKEN` (git-ignored, used only by the dev server). For a hosted build, register a reCAPTCHA Enterprise (Fraud Defense) key in App Check and set `VITE_RECAPTCHA_ENTERPRISE_KEY`.
 6. Click **Download on-device model** once (Chrome needs a click to start the download).
 
 Tests: `npm test` (masking, output parsing, routing and prompt budget).

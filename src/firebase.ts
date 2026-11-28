@@ -21,19 +21,18 @@ import { ANALYSIS_SCHEMA, CLOUD_SCHEMA, parseAnalysis, type Analysis, type Image
 import { clampPattern, type Pattern } from './playbook';
 import { firebaseConfig } from './firebase-config';
 
-const env = import.meta.env;
-
 // App Check is required by Firebase AI Logic. Local development uses the debug provider;
-// the token is printed in the console and registered in the Firebase console (never committed).
-if (env.DEV || env.VITE_APPCHECK_DEBUG === 'true') {
+// the token lives in .env.development.local (dev server only, never committed or built).
+// Each env var is referenced directly so Vite inlines only the ones a build needs.
+if (import.meta.env.DEV || import.meta.env.VITE_APPCHECK_DEBUG === 'true') {
   (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN: boolean | string }).FIREBASE_APPCHECK_DEBUG_TOKEN =
-    env.VITE_APPCHECK_DEBUG_TOKEN || true;
+    import.meta.env.VITE_APPCHECK_DEBUG_TOKEN || true;
 }
 
 export const app = initializeApp(firebaseConfig);
 
-const enterpriseKey = env.VITE_RECAPTCHA_ENTERPRISE_KEY as string | undefined;
-const v3Key = (env.VITE_RECAPTCHA_V3_KEY as string | undefined) ?? 'debug-only';
+const enterpriseKey = import.meta.env.VITE_RECAPTCHA_ENTERPRISE_KEY as string | undefined;
+const v3Key = (import.meta.env.VITE_RECAPTCHA_V3_KEY as string | undefined) || 'debug-only';
 initializeAppCheck(app, {
   provider: enterpriseKey ? new ReCaptchaEnterpriseProvider(enterpriseKey) : new ReCaptchaV3Provider(v3Key),
   isTokenAutoRefreshEnabled: true,
