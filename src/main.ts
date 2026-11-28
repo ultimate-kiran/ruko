@@ -227,10 +227,11 @@ checkBtn.addEventListener('click', async () => {
 });
 
 async function checkOnDevice(input: CheckInput) {
-  setBusy(true, 'Reading it on your device…');
+  setBusy(true, 'Reading it on your device with Gemini Nano… (can take 10–30 seconds on a laptop; nothing is sent)');
   const t0 = performance.now();
   try {
-    const { analysis, source } = await runOnDevice(buildDevicePrompt(input.text, playbook(), Boolean(input.image)), input.image);
+    const list = playbook();
+    const { analysis, source } = await runOnDevice(buildDevicePrompt(input.text, list, Boolean(input.image)), list, input.image);
     showResult(input, analysis, source, performance.now() - t0, null);
   } catch (e) {
     // On-device failed (model evicted, unsupported input…). Never fall back silently with raw data.
@@ -245,7 +246,8 @@ async function checkInCloud(input: CheckInput, receipt: Receipt) {
   setBusy(true, 'Asking the cloud with masked data…');
   const t0 = performance.now();
   try {
-    const { analysis, source } = await runInCloud(buildCloudPrompt(receipt.sentText, playbook(), receipt.imageSent), receipt.imageSent ? input.image : undefined);
+    const list = playbook();
+    const { analysis, source } = await runInCloud(buildCloudPrompt(receipt.sentText, list, receipt.imageSent), list, receipt.imageSent ? input.image : undefined);
     showResult(input, analysis, source, performance.now() - t0, receipt);
   } catch (e) {
     showError(`The cloud check failed: ${shortError(e)}. Check your connection and try again.`);
@@ -320,6 +322,14 @@ function showResult(input: CheckInput, a: Analysis, source: Source, ms: number, 
         h('h3', {}, 'Not sure? Get a cloud second opinion'),
         h('p', { class: 'muted small' }, 'Gemini in the cloud knows more scam patterns. You will see the masked message before it is sent.'),
         h('button', { class: 'btn', type: 'button', onclick: () => showConsent(input, 'The on-device check was not confident.') }, 'Review and send masked version'),
+      ),
+    );
+  } else if (source === 'on_device') {
+    extras.push(
+      h(
+        'div',
+        { class: 'row' },
+        h('button', { class: 'btn btn-small btn-ghost', type: 'button', onclick: () => showConsent(input, 'You asked for a cloud second opinion. It can also teach this device new scam patterns.') }, 'Ask the cloud too (masked)'),
       ),
     );
   }

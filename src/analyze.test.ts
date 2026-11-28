@@ -18,6 +18,12 @@ describe('parseAnalysis', () => {
     expect(a.redFlags).toEqual([]);
   });
 
+  it('maps a playbook number to its name', () => {
+    const a = parseAnalysis('{"verdict":"scam","risk":90,"scamType":"2","redFlags":[],"whatToDo":[],"confidence":"high"}', SEED_PATTERNS);
+    expect(a.scamType).toBe(SEED_PATTERNS[1].name);
+    expect(parseAnalysis('{"verdict":"safe","risk":5,"scamType":"","confidence":"high"}').scamType).toBe('None');
+  });
+
   it('throws on non-JSON output', () => {
     expect(() => parseAnalysis('I think this is a scam')).toThrow();
   });
@@ -25,6 +31,7 @@ describe('parseAnalysis', () => {
   it('keeps a new pattern from the cloud model', () => {
     const a = parseAnalysis('{"verdict":"scam","risk":80,"scamType":"x","redFlags":[],"whatToDo":[],"confidence":"high","newPattern":{"name":"Fake FASTag recharge","signals":["link to recharge FASTag"],"advice":"Use your bank app"}}');
     expect(a.newPattern?.name).toBe('Fake FASTag recharge');
+    expect(a.scamType).toBe('Fake FASTag recharge');
   });
 });
 

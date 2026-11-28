@@ -133,14 +133,14 @@ function parts(prompt: string, image?: ImageInput): Array<string | Part> {
   return list;
 }
 
-export async function runOnDevice(prompt: string, image?: ImageInput): Promise<{ analysis: Analysis; source: Source }> {
+export async function runOnDevice(prompt: string, playbook: Pattern[], image?: ImageInput): Promise<{ analysis: Analysis; source: Source }> {
   const result = await deviceModel.generateContent(parts(prompt, image));
-  return { analysis: parseAnalysis(result.response.text()), source: (result.response.inferenceSource as Source) ?? 'on_device' };
+  return { analysis: parseAnalysis(result.response.text(), playbook), source: (result.response.inferenceSource as Source) ?? 'on_device' };
 }
 
-export async function runInCloud(prompt: string, image?: ImageInput): Promise<{ analysis: Analysis; source: Source }> {
+export async function runInCloud(prompt: string, playbook: Pattern[], image?: ImageInput): Promise<{ analysis: Analysis; source: Source }> {
   const result = await withRetry(() => cloudModel.generateContent(parts(prompt, image)));
-  return { analysis: parseAnalysis(result.response.text()), source: (result.response.inferenceSource as Source) ?? 'in_cloud' };
+  return { analysis: parseAnalysis(result.response.text(), playbook), source: (result.response.inferenceSource as Source) ?? 'in_cloud' };
 }
 
 export async function writeFamilyWarning(analysis: Analysis): Promise<{ text: string; source: Source }> {
