@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Community scam patterns. Anyone can read approved ones. Signed-in (anonymous) users can
+    // submit new ones, which start unapproved; only a reviewer in the console can approve.
+    match /patterns/{id} {
+      allow read: if resource.data.approved == true;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['name', 'signals', 'advice', 'approved', 'uid', 'createdAt'])
+        && request.resource.data.approved == false
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
+        && request.resource.data.advice is string && request.resource.data.advice.size() <= 240
+        && request.resource.data.signals is list && request.resource.data.signals.size() > 0 && request.resource.data.signals.size() <= 6;
+      allow update, delete: if false;
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "ruko",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Stop before you pay: a hybrid on-device and cloud scam checker built with Firebase AI Logic.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "deploy": "npm run build && npx firebase-tools deploy --only hosting,firestore:rules"
+  },
+  "dependencies": {
+    "firebase": "^13.4.0"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}
